@@ -100,19 +100,23 @@ model AnalysisRun {
   @@index([status])
 }
 
-model CodeSymbol {
-  id             String       @id @default(uuid()) @db.Uuid
-  analysisRunId   String       @db.Uuid
-  sourceFileId    String       @db.Uuid
-  name           String
-  qualifiedName  String?
-  kind           SymbolKind
-  startLine      Int
-  endLine        Int
-  createdAt      DateTime     @default(now())
 
-  analysisRun    AnalysisRun  @relation(fields: [analysisRunId], references: [id], onDelete: Cascade)
-  sourceFile     SourceFile   @relation(fields: [sourceFileId], references: [id], onDelete: Cascade)
+model CodeSymbol {
+  id                  String       @id @default(uuid()) @db.Uuid
+  analysisRunId       String       @db.Uuid
+  sourceFileId        String?      @db.Uuid
+  sourceFilePath      String
+  name                String
+  qualifiedName       String?
+  kind                SymbolKind
+  startLine           Int
+  endLine             Int
+  fingerprint         String?
+  structuralSignature String?
+  createdAt           DateTime     @default(now())
+  analysisRun AnalysisRun @relation(fields: [analysisRunId], references: [id], onDelete: Cascade)
+
+  sourceFile SourceFile? @relation(fields: [sourceFileId], references: [id], onDelete: SetNull)
 
   outgoingDependencies Dependency[] @relation("DependencySource")
   incomingDependencies Dependency[] @relation("DependencyTarget")
@@ -120,9 +124,12 @@ model CodeSymbol {
   impactAsAffected     ImpactResult[] @relation("AffectedSymbol")
 
   @@index([analysisRunId, sourceFileId])
+  @@index([analysisRunId, fingerprint])
+  @@index([analysisRunId, structuralSignature])
   @@index([qualifiedName])
   @@index([kind])
 }
+
 
 model Dependency {
   id             String         @id @default(uuid()) @db.Uuid
@@ -131,8 +138,7 @@ model Dependency {
   targetSymbolId String         @db.Uuid
   type           DependencyType
   createdAt      DateTime       @default(now())
-
-  analysisRun    AnalysisRun    @relation(fields: [analysisRunId], references: [id], onDelete: Cascade)
+  analysisRun AnalysisRun @relation(fields: [analysisRunId], references: [id], onDelete: Cascade)
   sourceSymbol   CodeSymbol     @relation("DependencySource", fields: [sourceSymbolId], references: [id], onDelete: Cascade)
   targetSymbol   CodeSymbol     @relation("DependencyTarget", fields: [targetSymbolId], references: [id], onDelete: Cascade)
 

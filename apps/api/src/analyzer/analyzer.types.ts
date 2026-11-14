@@ -10,6 +10,8 @@ export interface ExtractedSymbol {
     kind: SymbolKind;
     startLine: number;
     endLine: number;
+    fingerprint: string;
+    structuralSignature: string;
 }
 
 export interface SymbolExtractionResult {
@@ -24,15 +26,15 @@ export interface DependencySourceFile {
 
 export interface StoredCodeSymbol {
     id: string;
-    sourceFileId: string;
+    sourceFileId: string | null;
+    sourceFilePath: string;
     name: string;
     qualifiedName: string | null;
     kind: SymbolKind;
     startLine: number;
     endLine: number;
-    sourceFile: {
-        path: string;
-    };
+    fingerprint: string | null;
+    structuralSignature: string | null;
 }
 
 export interface ExtractedDependency {

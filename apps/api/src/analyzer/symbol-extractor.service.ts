@@ -1,7 +1,7 @@
 
 import { Injectable } from "@nestjs/common";
 import * as ts from "typescript";
-
+import { createHash } from "node:crypto";
 import {
     ExtractedSymbol,
     SymbolExtractionResult
@@ -193,7 +193,12 @@ export class SymbolExtractorService {
     
         const start = node.getStart(sourceFile);
         const end = node.getEnd();
-    
+        
+        const fingerprint = this.createFingerprint(node);
+        
+        const structuralSignature =
+            this.createStructuralSignature(node, sourceFile);
+        
         return {
             name,
             qualifiedName: null,
@@ -201,7 +206,9 @@ export class SymbolExtractorService {
             startLine:
                 sourceFile.getLineAndCharacterOfPosition(start).line + 1,
             endLine:
-                sourceFile.getLineAndCharacterOfPosition(end).line + 1
+                sourceFile.getLineAndCharacterOfPosition(end).line + 1,
+            fingerprint,
+            structuralSignature
         };
     }
     
@@ -272,6 +279,100 @@ private getBindingNames(
         );
     }
 
+    private createFingerprint(node: ts.Node): string {
+        const structure: string[] = [];
+    
+        const visit = (current: ts.Node): void => {
+            const kind =
+                current.kind === ts.SyntaxKind.TrueKeyword ||
+                current.kind === ts.SyntaxKind.FalseKeyword
+                    ? "BooleanKeyword"
+                    : ts.SyntaxKind[current.kind];
+    
+            structure.push(kind);
+    
+            ts.forEachChild(current, visit);
+        };
+    
+        visit(node);
+    
+        return createHash("sha256")
+            .update(structure.join("|"))
+            .digest("hex");
+    }
+    
+    
+
+    private createStructuralSignature(
+        node: ts.Node,
+        sourceFile: ts.SourceFile
+    ): string {
+        const nameNode = this.getSymbolNameNode(node);
+        const structure: string[] = [];
+    
+        const visit = (current: ts.Node): void => {
+            const kind = ts.SyntaxKind[current.kind];
+    
+            if (current === nameNode) {
+                structure.push(`${kind}:__SYMBOL__`);
+                return;
+            }
+    
+            let hasChildren = false;
+    
+            ts.forEachChild(current, child => {
+                hasChildren = true;
+                visit(child);
+            });
+    
+            if (hasChildren) {
+                structure.push(`${kind}:`);
+            } else {
+                structure.push(
+                    `${kind}:${current.getText(sourceFile)}`
+                );
+            }
+        };
+    
+        visit(node);
+    
+        return createHash("sha256")
+            .update(JSON.stringify(structure))
+            .digest("hex");
+    }
+
+    
+    
+    private getSymbolNameNode(
+        node: ts.Node
+    ): ts.Node | undefined {
+        if (
+            ts.isClassDeclaration(node) ||
+            ts.isInterfaceDeclaration(node) ||
+            ts.isEnumDeclaration(node) ||
+            ts.isEnumMember(node) ||
+            ts.isTypeAliasDeclaration(node) ||
+            ts.isFunctionDeclaration(node) ||
+            ts.isMethodDeclaration(node) ||
+            ts.isPropertyDeclaration(node) ||
+            ts.isPropertySignature(node) ||
+            ts.isParameter(node) ||
+            ts.isBindingElement(node) ||
+            ts.isVariableDeclaration(node)
+        ) {
+            return node.name;
+        }
+    
+        if (
+            ts.isBinaryExpression(node) &&
+            ts.isPropertyAccessExpression(node.left) &&
+            node.left.expression.kind === ts.SyntaxKind.ThisKeyword
+        ) {
+            return node.left.name;
+        }
+    
+        return undefined;
+    }
     private getScriptKind(fileName: string): ts.ScriptKind {
         const extension = fileName.toLowerCase().split(".").pop();
 

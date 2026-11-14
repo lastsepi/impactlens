@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import "./App.css";
+import CodeComparisonPage from "./components/comparison/CodeComparisonPage";
 import Sidebar from "./components/layout/Sidebar";
 import Header from "./components/layout/Header";
 
@@ -280,7 +281,13 @@ function App() {
                         analysisRunId={selectedAnalysisRunId}
                     />
                 );
-
+                case "Code Comparison":
+                    return (
+                        <CodeComparisonPage
+                            projectId={selectedProjectId}
+                            analysisRuns={analysisRuns}
+                        />
+                    );
             default:
                 return (
                     <section className="dashboard-content">

@@ -16,6 +16,8 @@
     },
     "include": [
         "src/impact/risk-assessment.ts",
+        "src/comparison/comparison.service.ts",
+        "src/analyzer/symbol-extractor.service.ts",
         "tests/**/*.ts",
         "src/generated/prisma/**/*.ts"
     ]

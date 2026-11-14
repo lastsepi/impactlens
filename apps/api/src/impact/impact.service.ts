@@ -194,7 +194,7 @@ export class ImpactService {
                 name: symbol.name,
                 qualifiedName: symbol.qualifiedName,
                 kind: symbol.kind,
-                filePath: symbol.sourceFile.path,
+                filePath: symbol.sourceFilePath,
                 startLine: symbol.startLine,
                 endLine: symbol.endLine,
                 depth: current.depth,
@@ -253,8 +253,8 @@ export class ImpactService {
                 qualifiedName:
                     changedSymbol.qualifiedName,
                 kind: changedSymbol.kind,
-                filePath: changedSymbol.sourceFile.path
-            },
+                filePath: changedSymbol.sourceFilePath
+                        },
             totalImpactedSymbols: impacts.length,
             directImpactCount,
             indirectImpactCount,

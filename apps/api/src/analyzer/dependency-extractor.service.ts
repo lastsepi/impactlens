@@ -38,7 +38,7 @@ export class DependencyExtractorService {
             );
 
             const fileSymbols = symbols.filter(
-                symbol => symbol.sourceFile.path === file.path
+                symbol => symbol.sourceFilePath === file.path
             );
 
             const context: FileContext = {
@@ -306,7 +306,7 @@ export class DependencyExtractorService {
             return this.resolveNamedTarget(
                 expression.text,
                 callableKinds,
-                sourceSymbol.sourceFile.path,
+                sourceSymbol.sourceFilePath,
                 allSymbols,
                 sourceSymbol
             );
@@ -470,7 +470,7 @@ export class DependencyExtractorService {
                 ].join(".");
 
                 const scopedMatch = candidates.find(symbol =>
-                    symbol.sourceFile.path === sourcePath &&
+                    symbol.sourceFilePath === sourcePath &&
                     symbol.qualifiedName === expectedName
                 );
 
@@ -479,9 +479,8 @@ export class DependencyExtractorService {
                 }
             }
         }
-
         const sameFileMatches = candidates.filter(
-            symbol => symbol.sourceFile.path === sourcePath
+            symbol => symbol.sourceFilePath === sourcePath
         );
 
         if (sameFileMatches.length === 1) {

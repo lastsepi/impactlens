@@ -77,7 +77,7 @@ export class GraphService {
                 name: symbol.name,
                 qualifiedName: symbol.qualifiedName,
                 kind: symbol.kind,
-                filePath: symbol.sourceFile.path,
+                filePath: symbol.sourceFilePath,
                 startLine: symbol.startLine,
                 endLine: symbol.endLine
             }))

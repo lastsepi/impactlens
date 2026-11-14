@@ -119,13 +119,16 @@ export class AnalysisService {
                     if (extractionResult.symbols.length > 0) {
                         await this.prisma.codeSymbol.createMany({
                             data: extractionResult.symbols.map(symbol => ({
-                                analysisRunId: startedRun.id,
+                                analysisRunId: analysisRun.id,
                                 sourceFileId: sourceFile.id,
+                                sourceFilePath: sourceFile.path,
                                 name: symbol.name,
                                 qualifiedName: symbol.qualifiedName,
                                 kind: symbol.kind,
                                 startLine: symbol.startLine,
-                                endLine: symbol.endLine
+                                endLine: symbol.endLine,
+                                fingerprint: symbol.fingerprint,
+                                structuralSignature: symbol.structuralSignature
                             }))
                         });
                     }
