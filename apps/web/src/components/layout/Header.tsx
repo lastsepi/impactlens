@@ -1,4 +1,3 @@
-
 import {
     GitBranch,
     Play,
@@ -25,6 +24,59 @@ interface HeaderProps {
     onRefresh: () => void;
 }
 
+interface PageMeta {
+    section: string;
+    description: string;
+}
+
+const DEFAULT_PAGE_META: PageMeta = {
+    section: "Workspace",
+    description: "Explore your workspace."
+};
+
+const pageMeta: Record<string, PageMeta> = {
+    Overview: {
+        section: "Workspace",
+        description: "Your codebase intelligence at a glance."
+    },
+    Projects: {
+        section: "Workspace",
+        description: "Manage and explore your codebase projects."
+    },
+    "Analysis History": {
+        section: "Workspace",
+        description: "Review every analysis run for your projects."
+    },
+    "Dependency Graph": {
+        section: "Code Intelligence",
+        description: "Explore relationships and dependencies across your codebase."
+    },
+    "Impact Analysis": {
+        section: "Code Intelligence",
+        description: "Understand what could be affected by your code changes."
+    },
+    "Code Comparison": {
+        section: "Code Intelligence",
+        description: "Compare two analysis runs to see what changed."
+    },
+    "Risk Overview": {
+        section: "Insights",
+        description: "Track change risk across your codebase."
+    },
+    Reports: {
+        section: "Insights",
+        description: "Generate and review analysis reports."
+    },
+    Preferences: {
+        section: "Settings",
+        description: "Personalize how ImpactLens works for you."
+    },
+    "Workspace Settings": {
+        section: "Settings",
+        description: "Configure your workspace."
+    }
+};
+
 function Header({
     activeItem,
     projects,
@@ -46,37 +98,30 @@ function Header({
         run => run.id === selectedAnalysisRunId
     );
 
-    const pageDescriptions: Record<string, string> = {
-        Overview: "Your codebase intelligence at a glance.",
-        Projects: "Manage and explore your codebase projects.",
-        "Dependency Graph": "Explore relationships and dependencies across your codebase.",
-        "Impact Analysis": "Understand what could be affected by your code changes."
-    };
+    const meta = pageMeta[activeItem] ?? DEFAULT_PAGE_META;
 
     return (
         <header className="dashboard-header">
             <div className="header-title">
                 <div className="header-breadcrumb">
                     <GitBranch size={15} />
-                    <span>Workspace</span>
+                    <span>{meta.section}</span>
                     <span>/</span>
                     <span>{activeItem}</span>
                 </div>
 
                 <h2>{activeItem}</h2>
 
-                <p>
-                    {pageDescriptions[activeItem] ??
-                        "Explore your workspace."}
-                </p>
+                <p>{meta.description}</p>
             </div>
 
             <div className="header-actions">
                 <div className="header-select-group">
-                    <label>PROJECT</label>
+                    <label htmlFor="header-project-select">PROJECT</label>
 
                     <div className="header-select">
                         <select
+                            id="header-project-select"
                             value={selectedProjectId}
                             onChange={event =>
                                 onProjectChange(event.target.value)
@@ -100,10 +145,13 @@ function Header({
                 </div>
 
                 <div className="header-select-group">
-                    <label>ANALYSIS RUN</label>
+                    <label htmlFor="header-analysis-select">
+                        ANALYSIS RUN
+                    </label>
 
                     <div className="header-select">
                         <select
+                            id="header-analysis-select"
                             value={selectedAnalysisRunId}
                             onChange={event =>
                                 onAnalysisChange(event.target.value)
@@ -138,6 +186,7 @@ function Header({
                     onClick={onRefresh}
                     disabled={loading}
                     title="Refresh data"
+                    aria-label="Refresh data"
                 >
                     <RefreshCw
                         size={16}

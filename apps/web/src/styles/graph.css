@@ -1,0 +1,1451 @@
+/* ================================
+   Dependency Graph Page
+================================ */
+
+.dashboard-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+    padding: 28px;
+}
+
+/* ---------- Stat cards ---------- */
+
+.graph-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.stat-card > span {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+}
+
+.stat-card > strong {
+    color: var(--color-text-primary);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--leading-tight);
+}
+
+.stat-card > .stat-project-name,
+.stat-card > .stat-status {
+    overflow: hidden;
+    font-size: var(--text-lg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- Workspace layout ---------- */
+
+.graph-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--space-4);
+    align-items: start;
+}
+
+.graph-main-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+}
+
+/* ---------- Toolbar ---------- */
+
+.graph-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-bg-secondary);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.graph-search,
+.graph-filter {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 38px;
+    padding: 0 var(--space-3);
+    color: var(--color-text-secondary);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: border-color var(--transition-base);
+}
+
+.graph-search {
+    flex: 1;
+    min-width: 0;
+}
+
+.graph-search:focus-within,
+.graph-filter:focus-within {
+    border-color: var(--color-primary);
+}
+
+.graph-search input,
+.graph-filter select {
+    min-width: 0;
+    color: var(--color-text-primary);
+    background: transparent;
+    border: 0;
+    outline: none;
+    font-size: var(--text-sm);
+}
+
+.graph-search input {
+    flex: 1;
+}
+
+.graph-search input::placeholder {
+    color: var(--color-text-muted);
+}
+
+.graph-filter select {
+    height: 100%;
+    cursor: pointer;
+}
+
+.graph-filter select option {
+    color: var(--color-text-primary);
+    background: var(--color-surface-elevated);
+}
+
+.graph-reset-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 38px;
+    padding: 0 var(--space-4);
+    color: var(--color-text-secondary);
+    background: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    transition:
+        color var(--transition-base),
+        border-color var(--transition-base);
+}
+
+.graph-reset-button:hover {
+    color: var(--color-text-primary);
+    border-color: var(--color-border-strong);
+}
+
+/* ---------- Canvas & states ---------- */
+
+.graph-canvas {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 560px;
+    background: var(--color-bg-secondary);
+}
+
+.dependency-graph {
+    position: absolute;
+    inset: 0;
+}
+
+.graph-message {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 320px;
+    padding: var(--space-8);
+    text-align: center;
+}
+
+.dashboard-content > .graph-message {
+    background: var(--color-surface);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-xl);
+}
+
+.graph-message h3 {
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-primary);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+}
+
+.graph-message p {
+    max-width: 420px;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+}
+
+.graph-message.error h3 {
+    color: var(--color-danger);
+}
+
+.graph-message button {
+    margin-top: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    color: var(--color-text-primary);
+    background: var(--color-surface-elevated);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+}
+
+.graph-message button:hover {
+    border-color: var(--color-primary-border);
+}
+
+.loading-spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--color-border);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: graph-spin 0.9s linear infinite;
+}
+
+@keyframes graph-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---------- Footer ---------- */
+
+.graph-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-text-muted);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--text-xs);
+}
+
+.graph-footer > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.status-indicator {
+    width: 7px;
+    height: 7px;
+    background: var(--color-success);
+    border-radius: 50%;
+}
+
+/* ================================
+   Symbol Node (React Flow node)
+================================ */
+
+.symbol-node {
+    width: 240px;
+    padding: var(--space-3);
+    background: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--node-color, var(--color-border-strong));
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition:
+        border-color var(--transition-base),
+        box-shadow var(--transition-base);
+}
+
+.symbol-node:hover {
+    border-color: var(--node-color, var(--color-border-strong));
+}
+
+.symbol-node.selected {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--node-color) 28%, transparent);
+}
+
+.symbol-node-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+}
+
+.symbol-node-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-sm);
+}
+
+.symbol-node-kind {
+    flex: 1;
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+}
+
+.symbol-node-line {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+}
+
+.symbol-node-name {
+    overflow: hidden;
+    color: var(--color-text-primary);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.symbol-node-file {
+    margin-top: var(--space-1);
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.symbol-node .react-flow__handle {
+    width: 8px;
+    height: 8px;
+    background: var(--color-border-strong);
+    border: 2px solid var(--color-surface-elevated);
+}
+
+/* ================================
+   Symbol Details (inspector)
+================================ */
+
+.symbol-details {
+    position: sticky;
+    top: var(--space-4);
+    max-height: calc(100vh - 2 * var(--space-4));
+    padding: var(--space-5);
+    overflow-y: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+}
+
+.symbol-details.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+    text-align: center;
+}
+
+.details-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: var(--space-4);
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
+    border-radius: 50%;
+}
+
+.symbol-details.empty h3 {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-primary);
+    font-size: var(--text-md);
+}
+
+.symbol-details.empty p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+}
+
+.details-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+}
+
+.details-eyebrow {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: 1.2px;
+}
+
+.details-header h3 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+}
+
+.details-close {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: var(--color-text-secondary);
+    background: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.details-close:hover {
+    color: var(--color-text-primary);
+    border-color: var(--color-border-strong);
+}
+
+.details-symbol {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    margin-bottom: var(--space-5);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.details-symbol-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
+    border-radius: var(--radius-md);
+}
+
+.details-symbol h2 {
+    margin: 0 0 var(--space-1);
+    color: var(--color-text-primary);
+    font-size: var(--text-lg);
+    overflow-wrap: anywhere;
+}
+
+.details-kind {
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.details-section {
+    margin-bottom: var(--space-5);
+}
+
+.details-section:last-child {
+    margin-bottom: 0;
+}
+
+.details-section-title {
+    display: block;
+    margin-bottom: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: 1.2px;
+}
+
+.details-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.details-item-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs);
+}
+
+.details-item-value {
+    color: var(--color-text-primary);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+}
+
+.details-line-range {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.details-line-range > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.details-line-range span {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+}
+
+.details-line-range strong {
+    color: var(--color-text-primary);
+    font-size: var(--text-md);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Relationships (depends on / used by) ---------- */
+
+.details-relation-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.details-relation-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-3);
+    color: inherit;
+    text-align: left;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+button.details-relation-item {
+    cursor: pointer;
+    transition:
+        border-color var(--transition-base),
+        background-color var(--transition-base);
+}
+
+button.details-relation-item:hover {
+    background: var(--color-surface-elevated);
+    border-color: var(--color-primary-border);
+}
+
+.details-relation-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.details-relation-main strong {
+    overflow: hidden;
+    color: var(--color-text-primary);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.details-relation-main small {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.details-relation-type {
+    flex-shrink: 0;
+    padding: 3px var(--space-2);
+    color: var(--type-color, var(--color-text-secondary));
+    background: color-mix(
+        in srgb,
+        var(--type-color, var(--color-text-secondary)) 14%,
+        transparent
+    );
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+}
+
+.details-relation-empty,
+.details-relation-more,
+.details-relation-note {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+}
+
+.details-relation-more {
+    margin-top: var(--space-2);
+}
+
+.details-relation-note {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+}
+
+/* ================================
+   React Flow theming
+   (prefixed to win over the library stylesheet)
+================================ */
+
+.dependency-graph .react-flow__controls {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+}
+
+.dependency-graph .react-flow__controls-button {
+    color: var(--color-text-secondary);
+    background: var(--color-surface-elevated);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.dependency-graph .react-flow__controls-button:hover {
+    color: var(--color-text-primary);
+    background: var(--color-surface);
+}
+
+.dependency-graph .react-flow__controls-button svg {
+    fill: currentColor;
+}
+
+.dependency-graph .react-flow__minimap {
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+/* ================================
+   Responsive
+================================ */
+
+@media (max-width: 1280px) {
+    .graph-workspace {
+        grid-template-columns: minmax(0, 1fr) 280px;
+    }
+
+    .graph-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ================================
+   ImpactLens 3D Neural Graph
+================================ */
+
+.dependency-graph-3d {
+    overflow: hidden;
+    isolation: isolate;
+    background:
+        radial-gradient(
+            ellipse at 50% 45%,
+            rgba(35, 38, 86, 0.22),
+            transparent 55%
+        ),
+        radial-gradient(
+            ellipse at 15% 15%,
+            rgba(59, 130, 246, 0.08),
+            transparent 45%
+        ),
+        #050914;
+}
+
+/* Ambient background */
+
+.dependency-graph-3d::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image:
+        linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    content: "";
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse at center, black, transparent 85%);
+}
+
+/* Force Graph canvas */
+
+.dependency-graph-3d canvas {
+    position: relative;
+    z-index: 1;
+    outline: none;
+}
+
+/* Glass HUD panels */
+
+.graph-3d-hud,
+.graph-3d-legend {
+    position: absolute;
+    z-index: 5;
+    color: #cbd5e1;
+    background: rgba(9, 15, 30, 0.76);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+        0 12px 35px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    pointer-events: none;
+}
+
+/* Top HUD */
+
+.graph-3d-hud-top {
+    top: 18px;
+    left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-width: 205px;
+    padding: 15px 17px;
+    border-radius: 13px;
+}
+
+.graph-3d-hud-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.25px;
+}
+
+.graph-3d-live-dot {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    background: #34d399;
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.85);
+}
+
+.graph-3d-live-dot::after {
+    position: absolute;
+    inset: -4px;
+    border: 1px solid rgba(52, 211, 153, 0.5);
+    border-radius: 50%;
+    content: "";
+    animation: graph-live-pulse 2s ease-out infinite;
+}
+
+@keyframes graph-live-pulse {
+    0% {
+        opacity: 0.8;
+        transform: scale(0.65);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(2.1);
+    }
+}
+
+.graph-3d-hud-stats {
+    display: flex;
+    gap: 15px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.graph-3d-hud-stats strong {
+    color: #c4b5fd;
+    font-size: 13px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.graph-3d-selected {
+    max-width: 230px;
+    padding-top: 9px;
+    overflow: hidden;
+    color: #a78bfa;
+    border-top: 1px solid rgba(167, 139, 250, 0.16);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Bottom interaction guide */
+
+.graph-3d-hud-bottom {
+    bottom: 17px;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 15px;
+    border-radius: 9px;
+    color: #94a3b8;
+    font-size: 9px;
+    font-weight: 650;
+    letter-spacing: 0.8px;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+.graph-3d-separator {
+    color: #6366f1;
+    font-size: 14px;
+}
+
+/* Symbol legend */
+
+.graph-3d-legend {
+    right: 17px;
+    bottom: 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 130px;
+    max-height: 220px;
+    padding: 13px 14px;
+    overflow-y: auto;
+    border-radius: 11px;
+    scrollbar-width: thin;
+    scrollbar-color: #475569 transparent;
+}
+
+.graph-3d-legend-title {
+    margin-bottom: 2px;
+    padding-bottom: 8px;
+    color: #64748b;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.graph-3d-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #cbd5e1;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.graph-3d-legend-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+/* Improve graph workspace */
+
+.graph-main-panel {
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.12);
+}
+
+.graph-canvas {
+    overflow: hidden;
+    border-radius: 0;
+}
+
+/* Responsive HUD */
+
+@media (max-width: 900px) {
+    .graph-3d-legend {
+        right: 10px;
+        bottom: 10px;
+        min-width: 105px;
+        padding: 10px;
+    }
+
+    .graph-3d-hud-top {
+        top: 10px;
+        left: 10px;
+        min-width: 175px;
+        padding: 11px;
+    }
+
+    .graph-3d-hud-bottom {
+        bottom: 10px;
+        left: 10px;
+        max-width: calc(100% - 135px);
+        gap: 5px;
+        padding: 8px;
+        font-size: 8px;
+        transform: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .graph-3d-hud-bottom {
+        display: none;
+    }
+
+    .graph-3d-hud-stats {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .graph-3d-legend {
+        max-height: 150px;
+    }
+}
+
+/* ================================
+   Graph View Switch
+================================ */
+
+.graph-view-switch {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    background: #080e1d;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 10px;
+}
+
+.graph-view-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 32px;
+    padding: 0 12px;
+    color: #94a3b8;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 180ms ease;
+}
+
+.graph-view-option:hover {
+    color: #e2e8f0;
+    background: rgba(148, 163, 184, 0.08);
+}
+
+.graph-view-option.active {
+    color: #e9e7ff;
+    background: linear-gradient(
+        135deg,
+        rgba(99, 102, 241, 0.24),
+        rgba(139, 92, 246, 0.17)
+    );
+    border-color: rgba(139, 92, 246, 0.32);
+    box-shadow: 0 2px 12px rgba(99, 102, 241, 0.12);
+}
+
+.graph-view-option:focus-visible {
+    outline: 2px solid #818cf8;
+    outline-offset: 2px;
+}
+
+/* ================================
+   Architecture View
+================================ */
+
+.dependency-graph-2d {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    isolation: isolate;
+    background:
+        radial-gradient(
+            ellipse at 50% 40%,
+            rgba(59, 130, 246, 0.075),
+            transparent 65%
+        ),
+        #080d19;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 transparent;
+}
+
+.dependency-graph-2d::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.dependency-graph-2d::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 10px;
+}
+
+.dependency-graph-2d::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Architecture background pattern */
+
+.dependency-graph-2d::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image:
+        radial-gradient(
+            rgba(148, 163, 184, 0.2) 0.8px,
+            transparent 0.8px
+        );
+    background-size: 22px 22px;
+    opacity: 0.17;
+    content: "";
+    pointer-events: none;
+}
+
+/* Architecture HUD */
+
+.architecture-hud {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-width: 205px;
+    padding: 14px 16px;
+    color: #cbd5e1;
+    background: rgba(9, 15, 30, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 12px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+}
+
+.architecture-hud-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #e2e8f0;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.architecture-live-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    background: #34d399;
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+}
+
+.architecture-hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 10px;
+    color: #94a3b8;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+    font-size: 10px;
+}
+
+.architecture-hud-stats strong {
+    color: #a5b4fc;
+    font-size: 13px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Architecture SVG canvas */
+
+.architecture-canvas {
+    position: relative;
+    z-index: 1;
+    display: block;
+    min-width: 100%;
+    min-height: 100%;
+}
+
+/* Architecture nodes */
+
+.architecture-node {
+    cursor: pointer;
+    outline: none;
+    transition: opacity 180ms ease;
+}
+
+.architecture-node rect {
+    fill: #111b2e;
+    stroke: rgba(148, 163, 184, 0.3);
+    stroke-width: 1.2;
+    transition:
+        fill 180ms ease,
+        stroke 180ms ease,
+        filter 180ms ease;
+}
+
+.architecture-node:hover rect {
+    fill: #192640;
+    stroke: #818cf8;
+    stroke-width: 1.7;
+    filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.2));
+}
+
+.architecture-node.selected rect {
+    fill: #1b2340;
+    stroke: #a78bfa;
+    stroke-width: 2;
+    filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.32));
+}
+
+.architecture-node:focus-visible rect {
+    stroke: #c4b5fd;
+    stroke-width: 2.5;
+}
+
+.architecture-node text {
+    pointer-events: none;
+    user-select: none;
+}
+
+.architecture-node.connected rect {
+    stroke: rgba(129, 140, 248, 0.7);
+}
+
+/* Architecture connections */
+
+.dependency-graph-2d path {
+    transition:
+        stroke 180ms ease,
+        opacity 180ms ease;
+}
+
+.dependency-graph-2d .architecture-edge {
+    fill: none;
+    stroke: rgba(100, 116, 139, 0.55);
+    stroke-width: 1.5;
+}
+
+.dependency-graph-2d .architecture-edge.selected,
+.dependency-graph-2d .architecture-edge.highlighted {
+    stroke: #818cf8;
+    stroke-width: 2.2;
+    filter: drop-shadow(0 0 4px rgba(129, 140, 248, 0.35));
+}
+
+/* Architecture legend */
+
+.architecture-legend {
+    position: absolute;
+    right: 17px;
+    bottom: 17px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 135px;
+    max-height: 220px;
+    padding: 13px 14px;
+    overflow-y: auto;
+    color: #cbd5e1;
+    background: rgba(9, 15, 30, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 11px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+}
+
+.architecture-legend-title {
+    padding-bottom: 8px;
+    color: #64748b;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+}
+
+.architecture-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #cbd5e1;
+    font-size: 10px;
+}
+
+.architecture-legend-dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 3px;
+}
+
+/* ================================
+   Graph Toolbar Responsive
+================================ */
+
+@media (max-width: 900px) {
+    .graph-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .graph-search {
+        flex-basis: 100%;
+    }
+
+    .graph-view-switch {
+        order: 2;
+    }
+
+    .architecture-hud {
+        top: 10px;
+        left: 10px;
+        min-width: 175px;
+        padding: 11px;
+    }
+
+    .architecture-legend {
+        right: 10px;
+        bottom: 10px;
+        min-width: 110px;
+        padding: 10px;
+    }
+}
+
+@media (max-width: 600px) {
+    .graph-view-switch {
+        width: 100%;
+    }
+
+    .graph-view-option {
+        flex: 1;
+        padding: 0 7px;
+        font-size: 10px;
+    }
+
+    .architecture-hud-stats {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+
+    .architecture-legend {
+        max-height: 150px;
+    }
+
+    .graph-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .graph-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ==========================================
+   Neural View — Full Available Workspace
+   ========================================== */
+
+/* Only activate full-height layout on Neural View */
+.main-content:has(.graph-dashboard--neural) {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.main-content:has(.graph-dashboard--neural) > .dashboard-header {
+    flex: 0 0 auto;
+}
+
+/* Graph page occupies all remaining space */
+.graph-dashboard--neural {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    gap: 16px;
+    padding: 20px 24px 24px;
+}
+
+/* Keep statistics compact */
+.graph-dashboard--neural .graph-stats {
+    flex: 0 0 auto;
+    gap: 12px;
+}
+
+.graph-dashboard--neural .stat-card {
+    padding: 14px 18px;
+}
+
+/* Workspace fills the remaining vertical space */
+.graph-dashboard--neural .graph-workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+    overflow: hidden;
+    grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+/* Main graph panel */
+.graph-dashboard--neural .graph-main-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* Toolbar keeps its natural height */
+.graph-dashboard--neural .graph-toolbar {
+    flex: 0 0 auto;
+}
+
+/* Canvas takes all remaining panel height */
+.graph-dashboard--neural .graph-canvas {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    overflow: hidden;
+}
+
+/* Ensure the 3D graph fills the canvas */
+.graph-dashboard--neural .dependency-graph,
+.graph-dashboard--neural .dependency-graph-3d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* Keep the WebGL canvas within its container */
+.graph-dashboard--neural .dependency-graph-3d canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Footer keeps its natural height */
+.graph-dashboard--neural .graph-footer {
+    flex: 0 0 auto;
+}
+
+/* Details panel uses the workspace height */
+.graph-dashboard--neural .symbol-details {
+    position: relative;
+    top: auto;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* Short screens */
+@media (max-height: 800px) {
+    .graph-dashboard--neural {
+        gap: 10px;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    .graph-dashboard--neural .stat-card {
+        padding: 10px 14px;
+    }
+}
+
+/* Responsive layout */
+@media (max-width: 1280px) {
+    .graph-dashboard--neural .graph-workspace {
+        grid-template-columns: minmax(0, 1fr) 280px;
+    }
+}
+
+@media (max-width: 900px) {
+    .main-content:has(.graph-dashboard--neural) {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+    }
+
+    .graph-dashboard--neural {
+        flex: initial;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .graph-dashboard--neural .graph-workspace {
+        grid-template-columns: minmax(0, 1fr);
+        overflow: visible;
+    }
+
+    .graph-dashboard--neural .graph-main-panel {
+        min-height: 650px;
+    }
+
+    .graph-dashboard--neural .graph-canvas {
+        min-height: 500px;
+    }
+
+    .graph-dashboard--neural .symbol-details {
+        height: auto;
+        max-height: 600px;
+    }
+}

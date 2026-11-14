@@ -9,6 +9,7 @@ import { AnalyzerModule } from "./analyzer/analyzer.module.js";
 import { AnalysisModule } from "./analysis/analysis.module.js";
 import { ImpactModule } from "./impact/impact.module.js";
 import { GraphModule } from "./graph/graph.module.js";
+import { ComparisonModule } from "./comparison/comparison.module.js";
 
 @Module({
     imports: [
@@ -18,7 +19,8 @@ import { GraphModule } from "./graph/graph.module.js";
         AnalyzerModule,
         AnalysisModule,
         ImpactModule,
-        GraphModule
+        GraphModule,
+        ComparisonModule
     ],
     controllers: [AppController]
 })

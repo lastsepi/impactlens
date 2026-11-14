@@ -1,35 +1,64 @@
-
 import {
     Activity,
-    FolderKanban,
-    GitBranch,
-    ShieldCheck,
-    Settings,
     Code2,
-    ScanSearch
+    FileText,
+    FolderKanban,
+    Gauge,
+    GitBranch,
+    GitCompare,
+    History,
+    ScanSearch,
+    Settings,
+    ShieldCheck,
+    SlidersHorizontal
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 interface SidebarProps {
     activeItem: string;
     onNavigate: (item: string) => void;
 }
 
-const navigationItems = [
+interface NavigationItem {
+    label: string;
+    icon: LucideIcon;
+}
+
+interface NavigationSection {
+    title: string;
+    items: NavigationItem[];
+}
+
+const navigationSections: NavigationSection[] = [
     {
-        label: "Overview",
-        icon: Activity
+        title: "WORKSPACE",
+        items: [
+            { label: "Overview", icon: Activity },
+            { label: "Projects", icon: FolderKanban },
+            { label: "Analysis History", icon: History }
+        ]
     },
     {
-        label: "Projects",
-        icon: FolderKanban
+        title: "CODE INTELLIGENCE",
+        items: [
+            { label: "Dependency Graph", icon: GitBranch },
+            { label: "Impact Analysis", icon: ScanSearch },
+            { label: "Code Comparison", icon: GitCompare }
+        ]
     },
     {
-        label: "Dependency Graph",
-        icon: GitBranch
+        title: "INSIGHTS",
+        items: [
+            { label: "Risk Overview", icon: Gauge },
+            { label: "Reports", icon: FileText }
+        ]
     },
     {
-        label: "Impact Analysis",
-        icon: ScanSearch
+        title: "SETTINGS",
+        items: [
+            { label: "Preferences", icon: SlidersHorizontal },
+            { label: "Workspace Settings", icon: Settings }
+        ]
     }
 ];
 
@@ -50,44 +79,40 @@ function Sidebar({
                 </div>
             </div>
 
-            <div className="sidebar-section">
-                <span className="sidebar-section-title">
-                    WORKSPACE
-                </span>
+            {navigationSections.map((section) => (
+                <div className="sidebar-section" key={section.title}>
+                    <span className="sidebar-section-title">
+                        {section.title}
+                    </span>
 
-                <nav className="sidebar-navigation">
-                    {navigationItems.map((item) => {
-                        const Icon = item.icon;
+                    <nav
+                        className="sidebar-navigation"
+                        aria-label={section.title}
+                    >
+                        {section.items.map((item) => {
+                            const Icon = item.icon;
+                            const isActive = activeItem === item.label;
 
-                        return (
-                            <button
-                                key={item.label}
-                                type="button"
-                                className={`sidebar-nav-item ${
-                                    activeItem === item.label
-                                        ? "active"
-                                        : ""
-                                }`}
-                                onClick={() => onNavigate(item.label)}
-                            >
-                                <Icon size={18} />
-                                <span>{item.label}</span>
-                            </button>
-                        );
-                    })}
-                </nav>
-            </div>
+                            return (
+                                <button
+                                    key={item.label}
+                                    type="button"
+                                    className={`sidebar-nav-item ${
+                                        isActive ? "active" : ""
+                                    }`}
+                                    aria-current={isActive ? "page" : undefined}
+                                    onClick={() => onNavigate(item.label)}
+                                >
+                                    <Icon size={18} />
+                                    <span>{item.label}</span>
+                                </button>
+                            );
+                        })}
+                    </nav>
+                </div>
+            ))}
 
             <div className="sidebar-bottom">
-                <button
-                    type="button"
-                    className="sidebar-nav-item"
-                    onClick={() => onNavigate("Settings")}
-                >
-                    <Settings size={18} />
-                    <span>Settings</span>
-                </button>
-
                 <a
                     className="sidebar-github"
                     href="https://github.com/lastsepi/impactlens"

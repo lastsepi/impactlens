@@ -1,8 +1,11 @@
 
+import { useEffect, useRef, useState } from "react";
 import {
     Search,
     RotateCcw,
-    Filter
+    Filter,
+    Orbit,
+    LayoutGrid
 } from "lucide-react";
 
 import type {
@@ -11,51 +14,90 @@ import type {
     SymbolKind
 } from "../../types/graph.types";
 
+import {
+    DEPENDENCY_TYPES,
+    SYMBOL_KINDS,
+    dependencyTypeStyles,
+    symbolKindStyles
+} from "./graphTheme";
+
+export type GraphViewMode = "neural" | "architecture";
+
 interface GraphToolbarProps {
     filters: GraphFilters;
     onFiltersChange: (filters: GraphFilters) => void;
+    viewMode: GraphViewMode;
+    onViewModeChange: (mode: GraphViewMode) => void;
 }
 
-const symbolKinds: SymbolKind[] = [
-    "CLASS",
-    "METHOD",
-    "FUNCTION",
-    "INTERFACE",
-    "ENUM",
-    "PROPERTY",
-    "FIELD",
-    "VARIABLE",
-    "CONSTRUCTOR",
-    "MODULE",
-    "TYPE_ALIAS"
-];
-
-const dependencyTypes: DependencyType[] = [
-    "CALLS",
-    "IMPORTS",
-    "EXTENDS",
-    "IMPLEMENTS",
-    "REFERENCES",
-    "READS",
-    "WRITES",
-    "USES"
-];
+const SEARCH_DEBOUNCE_MS = 300;
 
 function GraphToolbar({
     filters,
-    onFiltersChange
+    onFiltersChange,
+    viewMode,
+    onViewModeChange
 }: GraphToolbarProps) {
-    function updateFilter<K extends keyof GraphFilters>(
-        key: K,
-        value: GraphFilters[K] | undefined
-    ) {
+    const [searchText, setSearchText] = useState(filters.search ?? "");
+
+    const filtersRef = useRef(filters);
+    const onFiltersChangeRef = useRef(onFiltersChange);
+    const lastCommittedSearchRef = useRef(filters.search);
+
+    useEffect(() => {
+        filtersRef.current = filters;
+        onFiltersChangeRef.current = onFiltersChange;
+    });
+
+    useEffect(() => {
+        if (filters.search !== lastCommittedSearchRef.current) {
+            lastCommittedSearchRef.current = filters.search;
+            setSearchText(filters.search ?? "");
+        }
+    }, [filters.search]);
+
+    useEffect(() => {
+        const next = searchText || undefined;
+
+        if (next === filtersRef.current.search) {
+            return;
+        }
+
+        const timer = window.setTimeout(() => {
+            lastCommittedSearchRef.current = next;
+
+            onFiltersChangeRef.current({
+                ...filtersRef.current,
+                search: next
+            });
+        }, SEARCH_DEBOUNCE_MS);
+
+        return () => window.clearTimeout(timer);
+    }, [searchText]);
+
+    function handleKindChange(value: string) {
+        const kind: SymbolKind | undefined = SYMBOL_KINDS.find(
+            item => item === value
+        );
+
         onFiltersChange({
             ...filters,
-            [key]: value
+            kind
+        });
+    }
+
+    function handleDependencyTypeChange(value: string) {
+        const dependencyType: DependencyType | undefined =
+            DEPENDENCY_TYPES.find(item => item === value);
+
+        onFiltersChange({
+            ...filters,
+            dependencyType
         });
     }
 
     function resetFilters() {
+        setSearchText("");
         onFiltersChange({});
     }
 
@@ -67,10 +109,9 @@ function GraphToolbar({
                 <input
                     type="text"
                     placeholder="Search symbols..."
-                    value={filters.search ?? ""}
-                    onChange={(event) =>
-                        updateFilter("search", event.target.value || undefined)
-                    }
+                    aria-label="Search symbols"
+                    value={searchText}
+                    onChange={event => setSearchText(event.target.value)}
                 />
             </div>
 
@@ -78,21 +119,15 @@ function GraphToolbar({
                 <Filter size={15} />
 
                 <select
+                    aria-label="Filter by symbol type"
                     value={filters.kind ?? ""}
-                    onChange={(event) =>
-                        updateFilter(
-                            "kind",
-                            event.target.value
-                                ? event.target.value as SymbolKind
-                                : undefined
-                        )
-                    }
+                    onChange={event => handleKindChange(event.target.value)}
                 >
                     <option value="">All Symbol Types</option>
 
-                    {symbolKinds.map((kind) => (
+                    {SYMBOL_KINDS.map(kind => (
                         <option key={kind} value={kind}>
-                            {kind}
+                            {symbolKindStyles[kind].label}
                         </option>
                     ))}
                 </select>
@@ -100,24 +135,48 @@ function GraphToolbar({
 
             <div className="graph-filter">
                 <select
+                    aria-label="Filter by dependency type"
                     value={filters.dependencyType ?? ""}
-                    onChange={(event) =>
-                        updateFilter(
-                            "dependencyType",
-                            event.target.value
-                                ? event.target.value as DependencyType
-                                : undefined
-                        )
+                    onChange={event =>
+                        handleDependencyTypeChange(event.target.value)
                     }
                 >
                     <option value="">All Dependencies</option>
 
-                    {dependencyTypes.map((type) => (
+                    {DEPENDENCY_TYPES.map(type => (
                         <option key={type} value={type}>
-                            {type}
+                            {dependencyTypeStyles[type].label}
                         </option>
                     ))}
                 </select>
+            </div>
+
+            <div className="graph-view-switch" role="group" aria-label="Graph view">
+                <button
+                    type="button"
+                    className={`graph-view-option ${
+                        viewMode === "neural" ? "active" : ""
+                    }`}
+                    onClick={() => onViewModeChange("neural")}
+                    aria-pressed={viewMode === "neural"}
+                    title="Neural 3D View"
+                >
+                    <Orbit size={15} />
+                    <span>Neural 3D</span>
+                </button>
+
+                <button
+                    type="button"
+                    className={`graph-view-option ${
+                        viewMode === "architecture" ? "active" : ""
+                    }`}
+                    onClick={() => onViewModeChange("architecture")}
+                    aria-pressed={viewMode === "architecture"}
+                    title="Architecture 2D View"
+                >
+                    <LayoutGrid size={15} />
+                    <span>Architecture</span>
+                </button>
             </div>
 
             <button

@@ -1,4 +1,3 @@
-
 import { memo } from "react";
 import {
     Handle,
@@ -7,43 +6,17 @@ import {
     type NodeProps
 } from "@xyflow/react";
 
-import {
-    Box,
-    Braces,
-    Code2,
-    Database,
-    FileCode,
-    Layers,
-    type LucideIcon
-} from "lucide-react";
-
 import type { GraphNode } from "../../types/graph.types";
+import { symbolKindStyles } from "./graphTheme";
 
 type SymbolFlowNode = Node<
     { graphNode: GraphNode },
     "symbol"
 >;
 
-const kindConfig: Record<
-    GraphNode["kind"],
-    { label: string; icon: LucideIcon; color: string }
-> = {
-    CLASS: { label: "Class", icon: Box, color: "#8b5cf6" },
-    METHOD: { label: "Method", icon: Code2, color: "#3b82f6" },
-    FUNCTION: { label: "Function", icon: Braces, color: "#06b6d4" },
-    INTERFACE: { label: "Interface", icon: Layers, color: "#10b981" },
-    ENUM: { label: "Enum", icon: Database, color: "#f59e0b" },
-    PROPERTY: { label: "Property", icon: FileCode, color: "#ec4899" },
-    FIELD: { label: "Field", icon: FileCode, color: "#ec4899" },
-    VARIABLE: { label: "Variable", icon: Braces, color: "#64748b" },
-    CONSTRUCTOR: { label: "Constructor", icon: Box, color: "#a78bfa" },
-    MODULE: { label: "Module", icon: Layers, color: "#14b8a6" },
-    TYPE_ALIAS: { label: "Type Alias", icon: FileCode, color: "#f97316" }
-};
-
 function SymbolNode({ data, selected }: NodeProps<SymbolFlowNode>) {
     const node = data.graphNode;
-    const config = kindConfig[node.kind];
+    const config = symbolKindStyles[node.kind];
     const Icon = config.icon;
 
     return (
